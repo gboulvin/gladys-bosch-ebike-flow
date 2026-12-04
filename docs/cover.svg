@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <rect width="800" height="534" fill="#0b2a3c"/>
+  <rect y="400" width="800" height="134" fill="#071c29"/>
+  <g fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="210" cy="250" r="70"/>
+    <circle cx="590" cy="250" r="70"/>
+    <path d="M210 250 L330 250 L400 150 L520 150 L590 250"/>
+    <path d="M330 250 L440 250 L520 150"/>
+    <path d="M400 150 L385 125 M365 125 L420 125"/>
+  </g>
+  <rect x="345" y="205" width="70" height="36" rx="6" fill="#18c45a"/>
+  <path d="M388 211 L370 228 L384 228 L376 240 L398 222 L384 222 Z" fill="#ffffff"/>
+  <text x="400" y="380" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="64" font-weight="700" fill="#ffffff">Bosch eBike Flow</text>
+  <text x="400" y="440" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" fill="#7fd6a0">Battery · Range · Mileage</text>
+  <rect x="300" y="470" width="200" height="14" rx="7" fill="#1b4258"/>
+  <rect x="300" y="470" width="150" height="14" rx="7" fill="#18c45a"/>
+</svg>

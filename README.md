@@ -2,7 +2,9 @@
 
 Bosch eBike Flow electric bikes: battery, range, mileage
 
-_Intégration Bosch eBike Flow pour Gladys Assistant._
+_Vélos électriques Bosch eBike Flow : batterie, autonomie et kilométrage._
+
+Cloud only (Bosch has no local API); worldwide, so no `countries` restriction.
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 

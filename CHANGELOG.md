@@ -13,5 +13,16 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Bosch eBike Flow integration, created from the Gladys JavaScript template.
+- Bosch cloud login (OAuth with PKCE, no password stored) and one device per bike: battery level, charging, remaining energy, range and mileage.
+- Scene triggers `battery_low` and `charging_changed`, scene actions `refresh_bikes` and `get_battery`, dashboard widget `ebike_status`.
+- Manifest texts, messages and documentation in English, French, German and Spanish; cover image.
+
+### Changed
+
+- The SDK is already at its latest version (0.16.1): no upgrade needed.
+
+### Removed
+
+- The template demo devices (weather station, plug, light, switch, motion sensor, camera) and the Open-Meteo example.
 
 [Unreleased]: https://github.com/gboulvin/gladys-bosch-ebike-flow/commits/main

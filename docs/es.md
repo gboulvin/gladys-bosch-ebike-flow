@@ -1,6 +1,6 @@
 # Bosch eBike Flow
 
-Integración de Bosch eBike Flow para Gladys Assistant.
+Bicicletas eléctricas Bosch eBike Flow: batería, autonomía y kilometraje.
 
 ## Instalación
 
@@ -10,11 +10,22 @@ Integración de Bosch eBike Flow para Gladys Assistant.
 
 ## Configuración
 
-Abra la pestaña **Configuración** de la integración y rellene los campos solicitados. Cada campo se explica directamente en la pantalla. Guarde: la integración se conecta y muestra su estado.
+La integración usa la nube de Bosch eBike Flow (se requiere internet, no existe conexión local). Su contraseña de Bosch nunca pasa por Gladys.
 
-## Uso
+1. Abra la pestaña **Configuración** y pulse **Iniciar sesión**.
+2. Abra la dirección mostrada e inicie sesión con su cuenta Bosch. El navegador termina en una página que no puede mostrar, cuya dirección empieza por `onebikeapp-ios://`: copie esa dirección.
+3. Péguela en **Dirección de inicio de sesión**, guarde y pulse **Terminar inicio de sesión**. La dirección solo vale una vez: empiece de nuevo si falla.
+4. **Probar la nube Bosch** comprueba la conexión. Otros ajustes: el intervalo de actualización (la bicicleta informa cada 5 minutos) y el umbral de batería baja.
 
-Los dispositivos encontrados por la integración aparecen en Gladys. Puede añadirlos a sus paneles y usarlos en sus escenas.
+## Dispositivos
+
+Cada bicicleta de su cuenta se descubre como un dispositivo con: nivel de batería (%), carga, energía restante (Wh), autonomía (km, mejor modo de asistencia) y kilometraje (km). La autonomía requiere un ConnectModule; sin él, los valores provienen de la última sincronización de la app Flow.
+
+## Escenas y paneles
+
+- **Activadores**: _Batería baja_ (nivel igual o inferior al umbral, variable `level`) y _Carga iniciada o detenida_ (variable `charging`), filtrables por bicicleta.
+- **Acciones**: _Actualizar las bicicletas_ y _Leer la batería de una bicicleta_ (salidas `level`, `range`, `charging`).
+- **Widget** _Estado de la bicicleta_: indicador de batería, autonomía y kilometraje de cada bicicleta, estado de la nube y botón de actualización.
 
 ## Ayuda
 

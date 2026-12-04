@@ -1,93 +1,73 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { DEVICE_BLUEPRINTS } from '../src/devices/index.js';
-import { MOTION_DETECTED_TRIGGER, motionSensor } from '../src/devices/motionSensor.js';
+import { Fleet } from '../src/devices/index.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
+import { ACTIONS } from '../src/actions.js';
 import { normalizeConfig } from '../src/config.js';
+import { loggedInClient } from './helpers.js';
 
-const manifest = JSON.parse(
-  await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
-);
 const config = normalizeConfig();
 
-const declarationOf = (list, key) => manifest[list].find((entry) => entry.key === key);
-const keysOf = (list) => (list ?? []).map((entry) => entry.key);
-const deviceIdOf = (gladys, key) =>
-  DEVICE_BLUEPRINTS.find((bp) => bp.key === key).deviceExternalId(gladys);
+async function setup() {
+  const { client } = await loggedInClient();
+  const fleet = new Fleet(client);
+  await fleet.refreshBikes();
+  return { client, fleet, gladys: createFakeGladys() };
+}
 
-// Let the async interval callback run to completion.
-const flush = () => new Promise((resolve) => setImmediate(resolve));
-
-test('the motion sensor fires one motion_detected event per detection, none on the clear', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'one detection, one event');
-    assert.equal(gladys.fake.sceneEvents[0].key, MOTION_DETECTED_TRIGGER);
-    assert.equal(gladys.fake.states.at(-1).state, 1, 'the state is still published');
-
-    t.mock.timers.tick(10_000);
-    await flush();
-    assert.equal(gladys.fake.states.at(-1).state, 0, 'the detection is cleared');
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'the clear fires no event');
-  } finally {
-    stopPush();
-  }
+test('refresh_bikes reads every bike and returns the count', async () => {
+  const { fleet, gladys } = await setup();
+  assert.deepEqual(await SCENE_ACTIONS.refresh_bikes(gladys, { fleet, config }), { bikes: 1 });
+  assert.ok(gladys.fake.states.length > 0);
 });
 
-test('motion_detected data only carries keys the trigger declares', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-  } finally {
-    stopPush();
-  }
-  const [{ data }] = gladys.fake.sceneEvents;
-  const trigger = declarationOf('scene_triggers', MOTION_DETECTED_TRIGGER);
-  // The core keeps the `fields` keys (filters) and the `variables` keys
-  // (exposed to the scene): any other key would be silently dropped.
-  const declared = [...keysOf(trigger.fields), ...keysOf(trigger.variables)];
-  for (const [key, value] of Object.entries(data)) {
-    assert.ok(declared.includes(key), `data.${key} is not declared, the core would drop it`);
-    assert.ok(value === null || typeof value !== 'object', `data.${key} must be a primitive`);
-  }
-  // A `"source": "devices"` filter stores a device external_id.
-  assert.equal(data.device, deviceIdOf(gladys, 'motion-sensor'));
-  const targets = trigger.fields.find((field) => field.key === 'target').options;
-  assert.ok(
-    targets.some((option) => option.value === data.target),
-    `data.target "${data.target}" must be one of the filter options`,
+test('get_battery returns the fresh readings of the chosen bike', async () => {
+  const { fleet, gladys } = await setup();
+  const device = gladys.externalIds('ebike', 'bike-1').device;
+  const out = await SCENE_ACTIONS.get_battery(gladys, { fields: { device }, fleet, config });
+  assert.deepEqual(out, { level: 80, range: 90, charging: false });
+});
+
+test('get_battery fails on an unknown bike', async () => {
+  const { fleet, gladys } = await setup();
+  await assert.rejects(
+    SCENE_ACTIONS.get_battery(gladys, { fields: { device: 'nope' }, fleet, config }),
+    /Unknown bike/,
   );
 });
 
-test('identify_device signals the chosen device and returns the declared outputs', async () => {
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'light') },
-    config,
-  });
-  assert.deepEqual(outputs, { signalled: true });
-  const declared = keysOf(declarationOf('scene_actions', 'identify_device').outputs);
-  for (const key of Object.keys(outputs)) {
-    assert.ok(declared.includes(key), `output "${key}" is not declared, the core would drop it`);
+test('login_start gives the Bosch login address in the four languages', async () => {
+  const { client, fleet, gladys } = await setup();
+  const message = await ACTIONS.login_start(gladys, { client, fleet, config });
+  for (const lang of ['en', 'fr', 'de', 'es']) {
+    assert.match(message[lang], /https:\/\/p9\.authz\.bosch\.com/);
   }
 });
 
-test('identify_device reports a device that cannot signal itself through its output', async () => {
-  // Not a failure: a scene action is never a condition, the scene author
-  // gates the following actions on the output instead.
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'weather-station') },
-    config,
+test('login_finish exchanges the pasted address and publishes the bikes', async () => {
+  const { client, fleet, gladys } = await setup();
+  await client.startLogin();
+  const message = await ACTIONS.login_finish(gladys, {
+    client,
+    fleet,
+    config: { ...config, redirect_url: 'x://cb?code=abc' },
   });
-  assert.deepEqual(outputs, { signalled: false });
+  assert.match(message.en, /1 bike/);
+  assert.equal(gladys.fake.discoveredDevices.length, 1);
+});
+
+test('login_finish explains a bad address instead of throwing', async () => {
+  const { client, fleet, gladys } = await setup();
+  const message = await ACTIONS.login_finish(gladys, {
+    client,
+    fleet,
+    config: { ...config, redirect_url: 'x://cb?error=denied' },
+  });
+  assert.match(message.en, /Login failed/);
+});
+
+test('test_connection reports the number of bikes', async () => {
+  const { client, fleet, gladys } = await setup();
+  assert.match((await ACTIONS.test_connection(gladys, { client, fleet })).fr, /1 vélo/);
 });
