@@ -4,176 +4,321 @@
   "name": "Bosch eBike Flow",
   "description": {
     "en": "Bosch eBike Flow electric bikes: battery, range, mileage",
-    "fr": "Intégration Bosch eBike Flow pour Gladys Assistant.",
-    "de": "Bosch eBike Flow-Integration für Gladys Assistant.",
-    "es": "Integración de Bosch eBike Flow para Gladys Assistant."
+    "fr": "Vélos électriques Bosch eBike Flow : batterie, autonomie et kilométrage.",
+    "de": "Bosch eBike Flow E-Bikes: Akkustand, Reichweite und Kilometerstand.",
+    "es": "Bicicletas eléctricas Bosch eBike Flow: batería, autonomía y kilometraje."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-bosch-ebike-flow:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-bosch-ebike-flow/main/cover.png",
   "categories": ["energy", "services"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "Log in with your Bosch account in two steps: press \"Start login\", sign in, paste the final address below, then press \"Finish login\". Your password is never seen by Gladys.",
+        "fr": "Connectez-vous avec votre compte Bosch en deux étapes : « Démarrer la connexion », identifiez-vous, collez l'adresse finale ci-dessous, puis « Terminer la connexion ». Gladys ne voit jamais votre mot de passe.",
+        "de": "Melden Sie sich in zwei Schritten mit Ihrem Bosch-Konto an: „Anmeldung starten“, einloggen, die Endadresse unten einfügen, dann „Anmeldung abschließen“. Gladys sieht Ihr Passwort nie.",
+        "es": "Inicie sesión con su cuenta Bosch en dos pasos: «Iniciar sesión», identifíquese, pegue abajo la dirección final y pulse «Terminar inicio de sesión». Gladys nunca ve su contraseña."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "redirect_url",
+      "type": "secret",
+      "label": {
+        "en": "Login address",
+        "fr": "Adresse de connexion",
+        "de": "Anmeldeadresse",
+        "es": "Dirección de inicio de sesión"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Address the browser ends on after the Bosch login (starts with onebikeapp-ios://). Valid once.",
+        "fr": "Adresse où le navigateur s'arrête après la connexion Bosch (commence par onebikeapp-ios://). Valable une fois.",
+        "de": "Adresse, auf der der Browser nach der Bosch-Anmeldung endet (beginnt mit onebikeapp-ios://). Einmal gültig.",
+        "es": "Dirección donde termina el navegador tras iniciar sesión en Bosch (empieza por onebikeapp-ios://). Válida una vez."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "placeholder": {
+        "en": "onebikeapp-ios://...?code=...",
+        "fr": "onebikeapp-ios://...?code=...",
+        "de": "onebikeapp-ios://...?code=...",
+        "es": "onebikeapp-ios://...?code=..."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": ""
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the bikes are read, in seconds. The bike reports every 5 minutes.",
+        "fr": "Fréquence de lecture des vélos, en secondes. Le vélo remonte ses données toutes les 5 minutes.",
+        "de": "Wie oft die Fahrräder gelesen werden, in Sekunden. Das Fahrrad meldet alle 5 Minuten.",
+        "es": "Frecuencia de lectura de las bicicletas, en segundos. La bicicleta informa cada 5 minutos."
       },
       "required": false,
       "default": 300,
       "min": 60,
       "max": 3600
+    },
+    {
+      "key": "low_battery_threshold",
+      "type": "number",
+      "label": {
+        "en": "Low battery threshold (%)",
+        "fr": "Seuil de batterie faible (%)",
+        "de": "Schwelle für schwachen Akku (%)",
+        "es": "Umbral de batería baja (%)"
+      },
+      "description": {
+        "en": "The \"Battery low\" scene trigger fires when the level falls to this value or below.",
+        "fr": "Le déclencheur « Batterie faible » part quand le niveau descend à cette valeur ou en dessous.",
+        "de": "Der Auslöser „Akku schwach“ feuert, wenn der Stand auf diesen Wert oder darunter fällt.",
+        "es": "El activador «Batería baja» se dispara cuando el nivel baja a este valor o menos."
+      },
+      "required": false,
+      "default": 20,
+      "min": 1,
+      "max": 99
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "login_start",
+      "label": {
+        "en": "Start login",
+        "fr": "Démarrer la connexion",
+        "de": "Anmeldung starten",
+        "es": "Iniciar sesión"
+      },
+      "timeout_seconds": 15
+    },
+    {
+      "key": "login_finish",
+      "label": {
+        "en": "Finish login",
+        "fr": "Terminer la connexion",
+        "de": "Anmeldung abschließen",
+        "es": "Terminar inicio de sesión"
+      },
       "timeout_seconds": 30
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the Bosch cloud",
+        "fr": "Tester le cloud Bosch",
+        "de": "Bosch-Cloud testen",
+        "es": "Probar la nube Bosch"
+      },
+      "timeout_seconds": 30
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "battery_low",
+      "label": {
+        "en": "Battery low",
+        "fr": "Batterie faible",
+        "de": "Akku schwach",
+        "es": "Batería baja"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A bike battery fell to the low battery threshold.",
+        "fr": "La batterie d'un vélo est tombée au seuil de batterie faible.",
+        "de": "Ein Fahrrad-Akku ist auf die Schwelle für schwachen Akku gefallen.",
+        "es": "La batería de una bicicleta bajó al umbral de batería baja."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Bike",
+            "fr": "Vélo",
+            "de": "Fahrrad",
+            "es": "Bicicleta"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
-          "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "key": "level",
+          "type": "number",
+          "label": {
+            "en": "Battery level (%)",
+            "fr": "Niveau de batterie (%)",
+            "de": "Akkustand (%)",
+            "es": "Nivel de batería (%)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "charging_changed",
+      "label": {
+        "en": "Charging started or stopped",
+        "fr": "Charge démarrée ou arrêtée",
+        "de": "Laden gestartet oder beendet",
+        "es": "Carga iniciada o detenida"
+      },
+      "description": {
+        "en": "A bike started or stopped charging.",
+        "fr": "Un vélo a commencé ou arrêté de charger.",
+        "de": "Ein Fahrrad hat das Laden gestartet oder beendet.",
+        "es": "Una bicicleta empezó o dejó de cargar."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Bike",
+            "fr": "Vélo",
+            "de": "Fahrrad",
+            "es": "Bicicleta"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "charging",
+          "type": "boolean",
+          "label": {
+            "en": "Charging",
+            "fr": "En charge",
+            "de": "Lädt",
+            "es": "Cargando"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_bikes",
+      "label": {
+        "en": "Refresh the bikes",
+        "fr": "Rafraîchir les vélos",
+        "de": "Fahrräder aktualisieren",
+        "es": "Actualizar las bicicletas"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Read all bikes from the Bosch cloud now.",
+        "fr": "Lit tous les vélos depuis le cloud Bosch maintenant.",
+        "de": "Liest jetzt alle Fahrräder aus der Bosch-Cloud.",
+        "es": "Lee ahora todas las bicicletas desde la nube Bosch."
+      },
+      "timeout_seconds": 60,
+      "outputs": [
+        {
+          "key": "bikes",
+          "type": "number",
+          "label": {
+            "en": "Bikes refreshed",
+            "fr": "Vélos rafraîchis",
+            "de": "Aktualisierte Fahrräder",
+            "es": "Bicicletas actualizadas"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_battery",
+      "label": {
+        "en": "Get a bike's battery",
+        "fr": "Lire la batterie d'un vélo",
+        "de": "Akku eines Fahrrads lesen",
+        "es": "Leer la batería de una bicicleta"
+      },
+      "description": {
+        "en": "Read one bike now: battery level, range, charging.",
+        "fr": "Lit un vélo maintenant : batterie, autonomie, charge.",
+        "de": "Liest ein Fahrrad jetzt: Akkustand, Reichweite, Laden.",
+        "es": "Lee una bicicleta ahora: batería, autonomía, carga."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Bike",
+            "fr": "Vélo",
+            "de": "Fahrrad",
+            "es": "Bicicleta"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "level",
+          "type": "number",
+          "label": {
+            "en": "Battery level (%)",
+            "fr": "Niveau de batterie (%)",
+            "de": "Akkustand (%)",
+            "es": "Nivel de batería (%)"
+          }
+        },
+        {
+          "key": "range",
+          "type": "number",
+          "label": {
+            "en": "Range (km)",
+            "fr": "Autonomie (km)",
+            "de": "Reichweite (km)",
+            "es": "Autonomía (km)"
+          }
+        },
+        {
+          "key": "charging",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Charging",
+            "fr": "En charge",
+            "de": "Lädt",
+            "es": "Cargando"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
+      "key": "ebike_status",
+      "label": {
+        "en": "eBike status",
+        "fr": "État du vélo",
+        "de": "Fahrradstatus",
+        "es": "Estado de la bicicleta"
+      },
       "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+        "en": "Battery, range and mileage of your bikes, and a refresh button.",
+        "fr": "Batterie, autonomie et kilométrage de vos vélos, avec un bouton de rafraîchissement.",
+        "de": "Akku, Reichweite und Kilometerstand Ihrer Fahrräder mit Aktualisieren-Knopf.",
+        "es": "Batería, autonomía y kilometraje de sus bicicletas, con botón de actualización."
       },
       "icon": "activity",
-      "action_timeout_seconds": 15
+      "action_timeout_seconds": 30
     }
   ]
 }

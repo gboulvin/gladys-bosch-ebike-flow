@@ -10,11 +10,22 @@ Bosch eBike Flow electric bikes: battery, range, mileage
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+The integration talks to the Bosch eBike Flow cloud (internet required, no local connection exists). Your Bosch password never goes through Gladys.
 
-## Usage
+1. Open the **Configuration** tab and press **Start login**.
+2. Open the address shown, sign in with your Bosch account. The browser ends on a page it cannot display, whose address starts with `onebikeapp-ios://`: copy that address.
+3. Paste it in **Login address**, save, then press **Finish login**. The address is valid once: start again if it fails.
+4. **Test the Bosch cloud** checks the connection. Other settings: the refresh interval (the bike reports every 5 minutes) and the low battery threshold.
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+## Devices
+
+Each bike of your account is discovered as one device with: battery level (%), charging, remaining energy (Wh), range (km, best riding mode) and mileage (km). Range needs a ConnectModule; without it the values come from the last sync of the Flow app.
+
+## Scenes and dashboards
+
+- **Triggers**: _Battery low_ (level at or under the threshold, variable `level`) and _Charging started or stopped_ (variable `charging`), both filterable by bike.
+- **Actions**: _Refresh the bikes_ and _Get a bike's battery_ (outputs `level`, `range`, `charging`).
+- **Widget** _eBike status_: battery gauge, range and mileage of each bike, cloud status and a refresh button.
 
 ## Help
 
