@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-05
+
 ### Added
 
 - First version of the Bosch eBike Flow integration, created from the Gladys JavaScript template.
@@ -25,4 +27,5 @@ the notes of the version's GitHub Release.
 
 - The template demo devices (weather station, plug, light, switch, motion sensor, camera) and the Open-Meteo example.
 
-[Unreleased]: https://github.com/gboulvin/gladys-bosch-ebike-flow/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-bosch-ebike-flow/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-bosch-ebike-flow/releases/tag/v1.1.0
