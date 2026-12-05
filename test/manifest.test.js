@@ -133,6 +133,12 @@ test('config_schema defaults stay consistent with DEFAULT_CONFIG', () => {
   }
 });
 
+test('secret fields declare no default (the store rejects it)', () => {
+  for (const field of manifest.config_schema.filter((f) => f.type === 'secret')) {
+    assert.equal(field.default, undefined, `secret "${field.key}" must not have a default`);
+  }
+});
+
 test('section fields are purely presentational', () => {
   const sections = manifest.config_schema.filter((f) => f.type === 'section');
   for (const section of sections) {

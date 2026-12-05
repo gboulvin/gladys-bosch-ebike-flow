@@ -52,8 +52,7 @@
         "de": "onebikeapp-ios://...?code=...",
         "es": "onebikeapp-ios://...?code=..."
       },
-      "required": false,
-      "default": ""
+      "required": false
     },
     {
       "key": "poll_frequency",
